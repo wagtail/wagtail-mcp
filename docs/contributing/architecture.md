@@ -20,7 +20,7 @@ The SDK's DNS-rebinding and Origin checks are off. Django's `ALLOWED_HOSTS` is t
 
 ## Errors
 
-`wagtail_mcp.errors` turns a v3 RFC 7807 problem document into one MCP tool string: title, status, detail, per-field `errors`, then a recovery hint for 401, 403, and 404. Missing keys are skipped.
+`wagtail_mcp.errors` turns a v3 RFC 7807 problem document into one MCP tool string: title, status, detail, per-field `errors`, then a recovery hint for 401, 403, and 404. Missing keys are skipped. `wagtail_tool` also catches unexpected exceptions during dispatch, logs the traceback server-side, and raises a `ToolError` formatted by `format_unexpected_error()`: an internal server error (500) with the exception type/message and a retry hint (for writes, check the latest revision first).
 
 ## Tools
 

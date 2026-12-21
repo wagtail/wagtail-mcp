@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Unexpected errors inside MCP tools are logged server-side and returned as a `ToolError` describing an internal server error (500) with recovery guidance, instead of a bare exception message.
+
 ## [0.3.0] - 2026-09-23
 
 ### Fixed
