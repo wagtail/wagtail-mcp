@@ -96,23 +96,16 @@ def test_api_error_exposes_attrs():
 
 
 def test_format_unexpected_error_write_hint():
-    msg = format_unexpected_error(KeyError("data"))
+    msg = format_unexpected_error()
     assert "Internal Server Error (500)" in msg
-    assert "KeyError: 'data'" in msg
+    assert "KeyError" not in msg
     assert "may or may not have been saved" in msg
     assert "latest revision" in msg
 
 
 def test_format_unexpected_error_read_only_hint():
-    msg = format_unexpected_error(KeyError("data"), read_only=True)
+    msg = format_unexpected_error(read_only=True)
     assert "Internal Server Error (500)" in msg
-    assert "KeyError: 'data'" in msg
+    assert "KeyError" not in msg
     assert "server logs" in msg
     assert "may or may not have been saved" not in msg
-
-
-def test_format_unexpected_error_without_message():
-    msg = format_unexpected_error(ValueError())
-    assert "Internal Server Error (500)" in msg
-    assert "ValueError" in msg
-    assert "ValueError:" not in msg

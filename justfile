@@ -14,7 +14,7 @@ clean-pyc:
 
 # Install the dependencies.
 install: clean-pyc
-    uv sync --dev
+    uv sync --dev --extra agent
     npm ci
     uv run prek
 
@@ -48,6 +48,10 @@ format: format-server format-client
 test:
     uv run --extra agent pytest
 
+# Test the demo's MCP workflow on Wagtail 8.1+ in a temporary database.
+test-demo:
+    PYTHONPATH=demo uv run --extra agent --python '>=3.11' pytest --ds=demo.settings.dev tests/demo_workflow.py
+
 test-lowest-deps:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -63,21 +67,24 @@ coverage:
     uv run coverage report -m
     uv run coverage html
 
+# The demo URLconf mounts the optional admin agent.
+demo_manage := "uv run --extra agent ./demo/manage.py"
+
 # Make migrations and migrate the database.
 migrate:
-    uv run ./demo/manage.py makemigrations
-    uv run ./demo/manage.py migrate
+    {{demo_manage}} makemigrations
+    {{demo_manage}} migrate
 
 # Run the development server at the given host and port.
 runserver:
-    uv run ./demo/manage.py runserver
+    {{demo_manage}} runserver
 
 
 # Run the demo under ASGI so the admin agent's SSE endpoint streams
 # incrementally. The agent is at /admin/wagtail_mcp/agent/. Requires an ASGI
 # server installed separately (adopters choose: uvicorn, daphne, granian, ...).
 runserver-asgi:
-    cd demo && uv run --with 'uvicorn' uvicorn demo.asgi:application --reload --port 8000
+    cd demo && uv run --extra agent --with 'uvicorn' uvicorn demo.asgi:application --reload --port 8000
 
 # Build the admin agent's frontend bundle (owned by the frontend session;
 # see package.json's build:agent script).
@@ -86,21 +93,18 @@ build-agent-js:
 
 # Load the initial data into the database.
 load_initial_data:
-    uv run ./demo/manage.py load_initial_data
+    {{demo_manage}} load_initial_data
 
 # Open a shell to the demo application.
 shell:
-    uv run ./demo/manage.py shell
+    {{demo_manage}} shell
 
 # Run the demo application.
 demo: migrate load_initial_data create_demo_api_token runserver
 
-# Create (or refresh) the demo user's wagtail-mcp API token.
-# The plaintext is written to demo/.demo_token (gitignored).
-# Create (or refresh) the demo user's wagtail-mcp API token.
-# The plaintext is written to demo/.demo_token (gitignored).
+# Create or refresh the demo admin and editor API tokens.
 create_demo_api_token:
-    uv run ./demo/manage.py create_demo_api_token
+    {{demo_manage}} create_demo_api_token
 
 # Install the tools needed to run the agent-behavior eval suite (globally, so
 # they stay out of package.json): promptfoo, the OpenCode CLI, and the OpenCode
@@ -132,9 +136,9 @@ eval-setup:
     fi
     rm -f demo/db.sqlite3
     rm -rf demo/media
-    uv run ./demo/manage.py migrate
-    uv run ./demo/manage.py load_initial_data
-    uv run ./demo/manage.py create_demo_api_token
+    {{demo_manage}} migrate
+    {{demo_manage}} load_initial_data
+    {{demo_manage}} create_demo_api_token
     echo
     echo "Demo reset complete. Run:"
     echo "  1. 'just demo' to start the server (or your own runserver) in another terminal"

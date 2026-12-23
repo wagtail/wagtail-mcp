@@ -79,20 +79,12 @@ _READ_ONLY_HINT = (
 )
 _WRITE_HINT = (
     "The server hit an unexpected error while handling this tool call. "
-    "The change may or may not have been saved — check the page's latest revision "
+    "The change may or may not have been saved — check the current state or latest revision "
     "before retrying."
 )
 
 
-def format_unexpected_error(err: Exception, *, read_only: bool = False) -> str:
-    """Render an unhandled exception as an MCP tool error string.
-
-    Unexpected exceptions must not reach the client as a bare message like
-    ``'data'``: say it was a server error, keep the exception type and message
-    for diagnosis, and for write tools warn that the change may be partially
-    applied.
-    """
-    detail = str(err)
-    label = f"{type(err).__name__}: {detail}" if detail else type(err).__name__
+def format_unexpected_error(*, read_only: bool = False) -> str:
+    """Keep exception details in server logs only."""
     hint = _READ_ONLY_HINT if read_only else _WRITE_HINT
-    return f"Internal Server Error (500): {label}\n{hint}"
+    return f"Internal Server Error (500)\n{hint}"

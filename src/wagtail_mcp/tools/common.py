@@ -53,9 +53,7 @@ def wagtail_tool(server, *, name, description, annotations):
                 raise ToolError(format_api_error(err)) from err
             except Exception as err:
                 logger.exception("Unexpected error in Wagtail MCP tool %s", name)
-                raise ToolError(
-                    format_unexpected_error(err, read_only=read_only)
-                ) from err
+                raise ToolError(format_unexpected_error(read_only=read_only)) from err
 
         return server.tool(name=name, description=description, annotations=annotations)(
             wrapper

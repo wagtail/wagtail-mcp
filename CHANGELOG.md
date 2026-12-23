@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `api_schema` lists operation IDs with their methods and paths, including workflow operations on Wagtail 8.1.
+
 ### Fixed
 
-- Unexpected errors inside MCP tools are logged server-side and returned as a `ToolError` describing an internal server error (500) with recovery guidance, instead of a bare exception message.
+- Restore the demo site's `/mcp/` endpoint.
+- Log unexpected tool errors and return recovery guidance without exposing exception details. Thanks [@Adarsh-Me](https://github.com/Adarsh-Me)!
 
 ## [0.3.0] - 2026-09-23
 

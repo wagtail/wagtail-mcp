@@ -27,7 +27,8 @@ def test_unexpected_error_becomes_tool_error_and_is_logged(caplog):
 
     msg = str(excinfo.value)
     assert "Internal Server Error (500)" in msg
-    assert "RuntimeError: boom" in msg
+    assert "boom" not in msg
+    assert "RuntimeError: boom" in caplog.text
     assert "may or may not have been saved" in msg
     assert "Unexpected error in Wagtail MCP tool broken_write" in caplog.text
     assert isinstance(excinfo.value.__cause__, RuntimeError)
@@ -45,7 +46,7 @@ def test_unexpected_error_read_only_tool_hint():
 
     msg = str(excinfo.value)
     assert "Internal Server Error (500)" in msg
-    assert "KeyError: 'data'" in msg
+    assert "KeyError" not in msg
     assert "server logs" in msg
     assert "may or may not have been saved" not in msg
 
