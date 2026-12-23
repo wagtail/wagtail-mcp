@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Prevent `subscriptions/listen` from blocking workers and stop advertising change notifications. Thanks [@Coinback-page](https://github.com/Coinback-page)!
 - Restore the demo site's `/mcp/` endpoint.
 
 ## [0.3.0] - 2026-09-23
