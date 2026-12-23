@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add optional request size and per-token rate limits to the MCP endpoint. Thanks [@Ankur1911](https://github.com/Ankur1911)!
 - `api_schema` lists operation IDs with their methods and paths, including workflow operations on Wagtail 8.1.
 
 ### Fixed
