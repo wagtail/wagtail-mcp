@@ -8,7 +8,7 @@ import hashlib
 import threading
 import time
 
-from collections import deque
+from collections import OrderedDict, deque
 
 
 def token_key(token: str | None) -> str:
@@ -36,29 +36,28 @@ class SlidingWindowRateLimiter:
     def __init__(self, clock=time.monotonic):
         self._clock = clock
         self._lock = threading.Lock()
-        self._hits: dict[str, deque] = {}
+        self._hits: OrderedDict[str, deque] = OrderedDict()
 
     def hit(self, key: str, limit: int, window: float) -> float:
         """Record a request. Return 0 if allowed, else seconds until a retry works."""
-        now = self._clock()
-        cutoff = now - window
         with self._lock:
+            now = self._clock()
+            cutoff = now - window
+            self._prune(cutoff)
             hits = self._hits.setdefault(key, deque())
             while hits and hits[0] <= cutoff:
                 hits.popleft()
             if len(hits) >= limit:
                 return max(hits[0] + window - now, 0.001)
             hits.append(now)
-            self._prune(cutoff)
+            self._hits.move_to_end(key)
             return 0
 
     def _prune(self, cutoff: float) -> None:
         """Drop keys with no recent hits so the table cannot grow without bound."""
-        stale = [
-            key for key, hits in self._hits.items() if not hits or hits[-1] <= cutoff
-        ]
-        for key in stale:
-            del self._hits[key]
+        # Keys are ordered by last accepted hit. Stop at the first live key.
+        while self._hits and next(iter(self._hits.values()))[-1] <= cutoff:
+            self._hits.popitem(last=False)
 
     def reset(self) -> None:
         with self._lock:

@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Optional `WAGTAIL_MCP` limits for production: `max_request_bytes` rejects oversized request bodies with 413, and `rate_limit_requests` / `rate_limit_window` apply a per-token rate limit that answers 429 with `Retry-After`. Both are off by default.
+- Add optional request size and per-token rate limits to the MCP endpoint. Thanks [@Ankur1911](https://github.com/Ankur1911)!
+- `api_schema` lists operation IDs with their methods and paths, including workflow operations on Wagtail 8.1.
+
+### Fixed
+
+- Prevent `subscriptions/listen` from blocking workers and stop advertising change notifications. Thanks [@Coinback-page](https://github.com/Coinback-page)!
+- Restore the demo site's `/mcp/` endpoint.
 
 ## [0.3.0] - 2026-09-23
 

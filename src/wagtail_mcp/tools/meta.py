@@ -45,18 +45,22 @@ def register(server):
         server,
         name="api_schema",
         annotations=READ_ONLY,
-        description="Read the project's full OpenAPI 3.1 schema, or one named "
-        "component when `component` is given. Use to discover exact operation "
-        "paths and payload shapes for api_call.",
+        description="List v3 operation IDs, methods, paths and schema components, "
+        "or pass `component` to read one schema. Use the operation IDs "
+        "and path parameters with api_call.",
     )
     def api_schema(component: str | None = None) -> dict:
         doc = dispatch.openapi()
+        schemas = doc.get("components", {}).get("schemas", {})
         if component is None:
             return {
                 "paths": sorted(doc["paths"]),
-                "components": sorted(doc.get("components", {}).get("schemas", {})),
+                "operations": {
+                    name: {"method": method.upper(), "path": path}
+                    for name, (method, path) in dispatch.operation_map().items()
+                },
+                "components": sorted(schemas),
             }
-        schemas = doc.get("components", {}).get("schemas", {})
         try:
             return schemas[component]
         except KeyError:
@@ -75,10 +79,9 @@ def register(server):
         server,
         name="api_call",
         annotations=WRITE,
-        description="Escape hatch: call ANY v3 API operation by operation_id "
-        "(see api_schema for the full list). Prefer the dedicated tools; use "
-        "this for operations without one (e.g. revisions). Specify JSON bodies "
-        "via `body` and URL/path variables via `path_params`.",
+        description="Call a v3 operation by operation_id when no dedicated tool "
+        "exists. Check api_schema for available operations. Pass path variables "
+        "in `path_params`, query parameters in `query` and JSON in `body`.",
     )
     def api_call(
         operation_id: str,

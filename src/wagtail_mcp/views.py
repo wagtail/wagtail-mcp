@@ -3,6 +3,8 @@
 See docs/contributing/architecture.md.
 """
 
+import asyncio
+import json
 import math
 
 from asgiref.sync import async_to_sync
@@ -15,6 +17,11 @@ from mcp.server.transport_security import TransportSecuritySettings
 from wagtail_mcp import auth, limits
 from wagtail_mcp.server import get_server
 from wagtail_mcp.settings import get_config
+
+
+SUBSCRIPTIONS_LISTEN = "subscriptions/listen"
+# JSON-RPC "method not found".
+METHOD_NOT_FOUND = -32601
 
 
 def _encode_header(value):
@@ -57,9 +64,15 @@ def _build_scope(request):
 def _handle_stateless(request, scope):
     """Run one stateless MCP request; return the collected ``HttpResponse``."""
     body = request.body
+    body_sent = False
 
     async def receive():
-        return {"type": "http.request", "body": body, "more_body": False}
+        # Body once, then wait: the SDK loops on receive() until a disconnect.
+        nonlocal body_sent
+        if not body_sent:
+            body_sent = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        await asyncio.Event().wait()
 
     start_message = {}
     body_chunks = []
@@ -104,16 +117,37 @@ def _handle_stateless(request, scope):
     return response
 
 
+def _subscriptions_listen_id(request):
+    """The JSON-RPC id of a ``subscriptions/listen`` request, else ``False``.
+
+    The method is named by the ``Mcp-Method`` header (2026-07-28 clients) or
+    the body; the id may be ``None`` when the body has none.
+    """
+    try:
+        message = json.loads(request.body)
+    except (ValueError, RecursionError):
+        message = None
+    if not isinstance(message, dict):
+        message = {}
+    if SUBSCRIPTIONS_LISTEN in (
+        request.headers.get("Mcp-Method"),
+        message.get("method"),
+    ):
+        request_id = message.get("id")
+        return request_id if type(request_id) in (str, int) else None
+    return False
+
+
 @csrf_exempt
 @require_http_methods(["POST"])
 def mcp_endpoint(request):
     """MCP endpoint: POST JSON-RPC messages via stateless Streamable HTTP.
 
     Non-POST methods yield 405 (from ``require_http_methods``) — this endpoint
-    does not serve the SSE GET stream; stateless JSON responses only.
+    does not serve the SSE GET stream; stateless JSON responses only. For the
+    same reason ``subscriptions/listen`` gets "method not found".
     """
     config = get_config()
-
     # Checked from the declared length, before the body is read or the token
     # is looked up, so an oversized request is cheap to refuse.
     max_bytes = config.get("max_request_bytes")
@@ -136,6 +170,23 @@ def mcp_endpoint(request):
             response = JsonResponse({"error": "rate_limited"}, status=429)
             response["Retry-After"] = str(math.ceil(retry_after))
             return response
+
+    if max_bytes is not None and len(request.body) > max_bytes:
+        return JsonResponse({"error": "request_too_large"}, status=413)
+
+    listen_id = _subscriptions_listen_id(request)
+    if listen_id is not False:
+        return JsonResponse(
+            {
+                "jsonrpc": "2.0",
+                "id": listen_id,
+                "error": {
+                    "code": METHOD_NOT_FOUND,
+                    "message": f"Method not found: {SUBSCRIPTIONS_LISTEN}",
+                },
+            },
+            status=404,
+        )
 
     context_token = auth.current_token.set(token)
     try:

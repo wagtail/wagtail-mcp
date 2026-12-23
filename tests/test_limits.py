@@ -130,3 +130,22 @@ def test_body_within_limit_is_served(client, token, settings):
 def test_oversized_body_rejected_before_auth(client, settings):
     settings.WAGTAIL_MCP = {"max_request_bytes": 10}
     assert post(client, INIT, None).status_code == 413
+
+
+def test_body_checked_without_declared_length(rf, settings):
+    from wagtail_mcp.views import mcp_endpoint
+
+    settings.WAGTAIL_MCP = {"require_auth": False, "max_request_bytes": 2}
+    request = rf.post("/mcp/", INIT, content_type="application/json")
+    del request.META["CONTENT_LENGTH"]
+    assert mcp_endpoint(request).status_code == 413
+
+
+def test_invalid_rate(settings):
+    from django.core.exceptions import ImproperlyConfigured
+
+    from wagtail_mcp.settings import get_config
+
+    settings.WAGTAIL_MCP = {"rate_limit_requests": 0}
+    with pytest.raises(ImproperlyConfigured):
+        get_config()

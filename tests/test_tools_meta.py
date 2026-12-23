@@ -42,11 +42,16 @@ def test_schema_detail_for_content_page(client, token):
 
 
 @pytest.mark.django_db
-def test_api_schema_full_document(client, token):
+def test_api_schema_index(client, token):
     result = call_tool(client, token, "api_schema")
-    assert "paths" in result
-    assert "components" in result
-    assert len(result["paths"]) > 0
+    assert "ContentPageCreateSchema" in result["components"]
+    assert result["operations"]["pages_create"] == {
+        "method": "POST",
+        "path": "/api/v3/pages/",
+    }
+    operation = result["operations"]["pages_detail"]
+    assert operation == {"method": "GET", "path": "/api/v3/pages/{page_id}/"}
+    assert {op["path"] for op in result["operations"].values()} <= set(result["paths"])
 
 
 @pytest.mark.django_db
@@ -54,7 +59,7 @@ def test_api_schema_component_slice(client, token):
     # The page create schema is project-specific and auto-generated; grab a
     # slice of it by component name to prove the slice path works.
     result = call_tool(client, token, "api_schema", component="ContentPageCreateSchema")
-    assert isinstance(result, dict)
+    assert "title" in result["properties"]
 
 
 @pytest.mark.django_db

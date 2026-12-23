@@ -23,6 +23,10 @@ WAGTAIL_MCP = {
 }
 ```
 
+Use positive integers for the limits and window. The endpoint also checks
+the received body length after authentication. Enforce a size limit at the
+proxy to bound buffering before Django receives a request.
+
 The rate limit is a sliding window kept in process memory, keyed by a hash of
 the bearer token. With several worker processes each worker counts on its own,
 so the effective ceiling is `rate_limit_requests` times the number of workers.
