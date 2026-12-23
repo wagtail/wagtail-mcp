@@ -35,7 +35,7 @@ Common conventions across tools:
 | `whoami` | RO | Confirm which Wagtail user the token maps to. | — |
 | `schema_list` | RO | All content types (page + API-enabled snippet types) as `app_label.ModelName`. | — |
 | `schema_detail` | RO | Full writable field schema for one type, incl. required fields. | `schema_list` |
-| `api_schema` | RO | The project's full OpenAPI 3.1 doc, or one named component. | — |
+| `api_schema` | RO | List operation IDs, methods, paths and components, or read one component. | — |
 | `api_call` | WRITE | Escape hatch: call any v3 operation by `operation_id`. | `api_schema` |
 
 ## Pages (17)

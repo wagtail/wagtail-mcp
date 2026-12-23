@@ -3,6 +3,17 @@
 A Wagtail project for exercising `wagtail-mcp` locally. It mounts the v3 API at
 `/api/v3/` and the MCP server at `/mcp/`.
 
+## Test Blog review on Wagtail 8.1
+
+Use Python 3.11 or newer and run `just test-demo` from the repository root.
+It loads the demo fixtures in a test database with temporary media. No running
+server or existing tokens are needed.
+
+The test calls `/mcp/` as the editor to save a draft and submit it to Blog
+review. It checks that the published title stays unchanged until the admin
+approves the draft. See [workflow discovery](../docs/escape-hatch.md#discovering-operations)
+to try the API manually. Development email goes to the server console.
+
 ## Run
 
 ```bash
