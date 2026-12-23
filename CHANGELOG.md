@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `api_schema` lists operation IDs with their methods and paths, including workflow operations on Wagtail 8.1.
+
+### Fixed
+
+- Restore the demo site's `/mcp/` endpoint.
+
 ## [0.3.0] - 2026-09-23
 
 ### Fixed

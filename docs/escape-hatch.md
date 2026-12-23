@@ -7,27 +7,26 @@ the v3 OpenAPI schema, and anything a future API release adds.
 
 - **`api_call(operation_id, path_params?, query?, body?)`** — call *any* v3
   operation by its `operation_id`.
-- **`api_schema(component?)`** — read the project's full OpenAPI 3.1 document
-  (paths + components) or one named schema component, to learn exact payloads
-  and paths for `api_call`.
+- **`api_schema(component?)`** — list operation IDs, methods, paths and
+  component names, or read a single schema component.
 
-Both are read-only introspection over the same OpenAPI document the dispatch
-layer uses to resolve `operation_id → method+path`, so they can never drift
-from what the API actually serves.
+`api_schema` is read-only. `api_call` can change content, so clients treat it
+as a write even when the underlying operation is a GET.
 
 ## Discovering operations
 
-Ask the model to enumerate the operation surface before driving unknown
-operations:
+Call `api_schema()` and look in `operations` for the operation ID and its
+path parameters. For example, on Wagtail 8.1, `pages_workflow_status` maps
+to `GET /api/v3/pages/{page_id}/workflow/`. To check the workflow and the
+current user's allowed actions for page 12, call
 
 ```
-api_schema
+api_call(operation_id="pages_workflow_status", path_params={"page_id": 12})
 ```
 
-returns `{paths: [...], components: [...]}`. Operation ids share a
-`<resource>_...` prefix (e.g. `pages_*`, `images_*`, `sites_*`, `whoami`), so
-you can survey what a resource offers by its prefix. Request one schema
-component by name to see its exact shape:
+The available operations come from the site's OpenAPI document. Wagtail 8.0
+sites won't list the new workflow operations. The `paths` and `components`
+lists are still available. To inspect one component, call
 
 ```
 api_schema(component="PageMoveSchema")
