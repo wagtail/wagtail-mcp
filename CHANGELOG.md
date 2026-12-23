@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `api_schema` lists operation IDs with their methods and paths, including workflow operations on Wagtail 8.1.
+
 ### Fixed
 
-- `subscriptions/listen` (MCP 2026-07-28) no longer hangs the request: it is answered with "method not found", and `server/discover` no longer advertises change notifications, so clients such as Claude Code do not open one. Under a sync server (e.g. gunicorn) each listen used to hold a worker until its timeout.
+- Prevent `subscriptions/listen` from blocking workers and stop advertising change notifications. Thanks [@Coinback-page](https://github.com/Coinback-page)!
+- Restore the demo site's `/mcp/` endpoint.
 
 ## [0.3.0] - 2026-09-23
 

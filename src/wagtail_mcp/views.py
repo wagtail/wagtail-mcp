@@ -124,7 +124,7 @@ def _subscriptions_listen_id(request):
     """
     try:
         message = json.loads(request.body)
-    except ValueError:
+    except (ValueError, RecursionError):
         message = None
     if not isinstance(message, dict):
         message = {}
@@ -132,7 +132,8 @@ def _subscriptions_listen_id(request):
         request.headers.get("Mcp-Method"),
         message.get("method"),
     ):
-        return message.get("id")
+        request_id = message.get("id")
+        return request_id if type(request_id) in (str, int) else None
     return False
 
 

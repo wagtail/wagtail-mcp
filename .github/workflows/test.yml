@@ -42,9 +42,10 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
       - run: uv sync --dev
       - run: just coverage
-      - run: uv run ./demo/manage.py check
-      - run: uv run ./demo/manage.py makemigrations --check --noinput
-      - run: uv run ./demo/manage.py test home
+      - run: uv run --extra agent ./demo/manage.py check
+      - run: uv run --extra agent ./demo/manage.py makemigrations --check --noinput
+      - run: uv run --extra agent ./demo/manage.py test home
+      - run: just test-demo
 
   test-lowest-deps:
     runs-on: ubuntu-latest
