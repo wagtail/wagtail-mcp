@@ -71,3 +71,20 @@ def format_api_error(err: APIError) -> str:
     if hint:
         parts.append(hint)
     return "\n".join(parts)
+
+
+_READ_ONLY_HINT = (
+    "The server hit an unexpected error while handling this tool call. "
+    "Check the server logs for the traceback and try again."
+)
+_WRITE_HINT = (
+    "The server hit an unexpected error while handling this tool call. "
+    "The change may or may not have been saved — check the current state or latest revision "
+    "before retrying."
+)
+
+
+def format_unexpected_error(*, read_only: bool = False) -> str:
+    """Keep exception details in server logs only."""
+    hint = _READ_ONLY_HINT if read_only else _WRITE_HINT
+    return f"Internal Server Error (500)\n{hint}"

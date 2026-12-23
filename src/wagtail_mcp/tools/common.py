@@ -1,13 +1,17 @@
 import base64
 import binascii
 import functools
+import logging
 
 from django.conf import settings
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from wagtail.models import Collection
 
-from wagtail_mcp.errors import APIError, format_api_error
+from wagtail_mcp.errors import APIError, format_api_error, format_unexpected_error
+
+
+logger = logging.getLogger(__name__)
 
 
 READ_ONLY = ToolAnnotations(
@@ -31,19 +35,25 @@ WRITE = ToolAnnotations(
 
 
 def wagtail_tool(server, *, name, description, annotations):
-    """Register ``fn`` as an MCP tool, translating APIError into a ToolError.
+    """Register ``fn`` as an MCP tool, translating errors into a ToolError.
 
     Curated tools are thin: they map tool arguments to v3 operation payloads via
     ``dispatch.call_operation``, then shape the response for agents.
     """
+    read_only = bool(getattr(annotations, "read_only_hint", False))
 
     def decorator(fn):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             try:
                 return fn(*args, **kwargs)
+            except ToolError:
+                raise
             except APIError as err:
                 raise ToolError(format_api_error(err)) from err
+            except Exception as err:
+                logger.exception("Unexpected error in Wagtail MCP tool %s", name)
+                raise ToolError(format_unexpected_error(read_only=read_only)) from err
 
         return server.tool(name=name, description=description, annotations=annotations)(
             wrapper
